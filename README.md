@@ -1,38 +1,48 @@
-# TriTone-MK1 · Three-band line-level mixer
+# TriTone-MK1 · Three-band analog equalizer
 
-Separate bass, midrange and treble controls shape an audio signal before the three paths return to one output.
+Three parallel filter paths let a listener adjust bass, midrange and treble before an inverting stage mixes them into a line-level output.
 
-## Hardware and software
+**KiCad 10 · ngspice · TL074**
 
-Two TL074 quad op-amps, three 20 kΩ pots, a regulated ±12 V supply, KiCad 10 and ngspice.
+![Reconstructed two-layer PCB render. The original schematic guided the design.](Images/pcb-preview.png)
 
-## Working principle
-
-The bass filter rolls off above 408 Hz. The midrange path combines high-pass and low-pass stages. The treble path passes signals above about 4.08 kHz.
-
-## System design
-
-The 108 × 72 mm board routes the three wipers to an inverting summer. J1 is the input, J2 the output and J3 the split supply. Check the [connector and capacitor polarities](Hardware/assembly.md) before assembly.
+*Reconstructed two-layer PCB render. The original schematic guided the design.*
 
 ## Results
 
-At 4.1 kHz with the controls centered, the simulation gives 50.24 mV peak on the treble path and 140.17 mV peak at the mixer for 100 mV peak input. The branches add with different phase shifts.
+At 4.1 kHz with centered controls, the model gives 50.24 mV peak on the treble path and 140.17 mV peak at the mixed output for a 100 mV peak input. The summer combines the branch voltages with their phase shifts.
 
-![Simulated gain of each band and the mixed output](Results/frequency-response.png)
+![Two TL074 packages implement the filters and summing stage.](Hardware/schematic-preview.png)
 
-## Project files
+*Two TL074 packages implement the filters and summing stage.*
 
-[PCB render](Images/pcb-preview.png) · [Circuit](Hardware/schematic-preview.png) · [KiCad project](KiCad/TriTone_MK1.kicad_pro) · [BOM](Hardware/bom.csv) · [Fabrication](Fabrication/) · [Simulation data](Simulation/README.md)
+![Small-signal AC simulation, 20 Hz to 20 kHz, with all three pots at midpoint.](Results/frequency-response.png)
 
-## How to run
+*Small-signal AC simulation, 20 Hz to 20 kHz, with all three pots at midpoint.*
 
-```powershell
-cd Simulation
-ngspice TriTone_MK1.cir
-```
+## Key specifications
 
-Start in the repository root. Open the KiCad project to inspect the board. The deck writes AC and transient data in the simulation folder.
+| Parameter | Design basis |
+|---|---|
+| Board | 108 × 72 mm, two layers, through-hole |
+| Supply | ±12 V split rails |
+| Controls | Three 20 kΩ linear pots |
+| Filter frequencies | 408 Hz and 4.08 kHz nominal natural frequencies |
 
-## Validation status and limitations
+## Working principle
 
-Reconstructed from the [original schematic](Hardware/original-schematic-reference.png). [ERC](Results/KiCad-ERC.txt) and [DRC](Results/KiCad-DRC.txt) are clean. The simplified op-amp model omits clipping, slew rate and noise. The new layout has no bench comparison.
+Two quad amplifiers provide five active stages with three spare sections parked as followers. The bass path uses a low-pass, the treble path a high-pass and the midrange cascades a multiple-feedback low-pass with a high-pass. The 18 kΩ feedback resistor sets the summer gain against each effective input resistance.
+
+For the equal-component stages, f₀ = 1/(2πRC). With 3.9 kΩ, 100 nF gives 408 Hz and 10 nF gives 4.08 kHz. For x = sRC, the ideal low-pass is 1/(1+x)² and high-pass is x²/(1+x)². Each reaches −6.02 dB at its natural frequency. The midrange low-pass uses unequal components. Keep input and summer return paths away from output currents and inspect bypass placement before fabrication. Compare the [original reference](Hardware/original-schematic-reference.png) with the [reconstruction](Hardware/assembly.md).
+
+## Engineering files
+
+[PCB render](Images/pcb-preview.png) · [Circuit](Hardware/schematic-preview.png) · [KiCad project](KiCad/TriTone_MK1.kicad_pro) · [BOM](Hardware/bom.csv) · [Fabrication](Fabrication/) · [ngspice circuit](Simulation/TriTone_MK1.cir) · [Simulation data](Simulation/README.md)
+
+[Editable schematic](KiCad/TriTone_MK1.kicad_sch) · [PCB layout](KiCad/TriTone_MK1.kicad_pcb)
+
+[Reproduction instructions](Docs/reproduce.md)
+
+## Verification and limitations
+
+KiCad ERC, DRC and schematic parity checks passed. The ngspice model approximates an op-amp with one pole. Clipping, slew rate and noise are outside it. The original physical board and this reconstruction have no bench comparison.
