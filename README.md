@@ -1,43 +1,38 @@
-# TriTone MK1
+# TriTone-MK1 · Three-band line-level mixer
 
-A three-band analog audio mixer built around two TL074 quad op-amps. Separate bass, midrange, and treble paths feed 20 kΩ level controls and an inverting summing stage.
+Separate bass, midrange and treble controls shape an audio signal before the three paths return to one output.
 
-![TriTone MK1 PCB render](docs/pcb-preview.png)
+## Hardware and software
+
+Two TL074 quad op-amps, three 20 kΩ pots, a regulated ±12 V supply, KiCad 10 and ngspice.
+
+## Working principle
+
+The bass filter rolls off above 408 Hz. The midrange path combines high-pass and low-pass stages. The treble path passes signals above about 4.08 kHz.
+
+## System design
+
+The 108 × 72 mm board routes the three wipers to an inverting summer. J1 is the input, J2 the output and J3 the split supply. Check the [connector and capacitor polarities](Hardware/assembly.md) before assembly.
+
+## Results
+
+At 4.1 kHz with the controls centered, the simulation gives 50.24 mV peak on the treble path and 140.17 mV peak at the mixer for 100 mV peak input. The branches add with different phase shifts.
+
+![Simulated gain of each band and the mixed output](Results/frequency-response.png)
 
 ## Project files
 
-| File | Contents |
-| --- | --- |
-| [KiCad project](TriTone_MK1.kicad_pro) | Open with KiCad 10 |
-| [Schematic](TriTone_MK1.kicad_sch) · [preview](docs/schematic-preview.png) | Editable circuit, two TL074s, filters, mixer, and supply connections |
-| [PCB layout](TriTone_MK1.kicad_pcb) | Routed 108 × 72 mm two-layer through-hole board, with ground fills and four M3 mounting holes |
-| [BOM](bom.csv) | Grouped part values, references, footprints, and assembly details |
-| [Fabrication ZIP](fabrication/TriTone_MK1_Gerbers.zip) | Copper, solder mask, front legend, outline, and separate plated and non-plated drill files |
-| [Simulation deck](simulation/TriTone_MK1.cir) · [results](simulation/README.md) | ngspice AC sweep and 4.1 kHz transient test |
-| [ERC](docs/verification/KiCad-ERC.txt) · [DRC](docs/verification/KiCad-DRC.txt) | KiCad electrical and design-rule reports |
+[PCB render](Images/pcb-preview.png) · [Circuit](Hardware/schematic-preview.png) · [KiCad project](KiCad/TriTone_MK1.kicad_pro) · [BOM](Hardware/bom.csv) · [Fabrication](Fabrication/) · [Simulation data](Simulation/README.md)
 
-## Circuit
+## How to run
 
-| Stage | Function | Nominal frequency |
-| --- | --- | --- |
-| IC1A | Treble Sallen–Key high-pass | 4.08 kHz |
-| IC1B | Midrange multiple-feedback low-pass, with R5 = 9.1 kΩ | 4.07 kHz |
-| IC1C | Midrange Sallen–Key high-pass, cascaded after IC1B | 408 Hz |
-| IC1D | Bass Sallen–Key low-pass | 408 Hz |
-| IC2A | Inverting summer with R13 = 18 kΩ | Audio band |
+```powershell
+cd Simulation
+ngspice TriTone_MK1.cir
+```
 
-These are natural frequencies. The equal-value unity-gain Sallen–Key stages have Q = 0.5, which puts the ideal response at about −6 dB at each stage's natural frequency. IC2B–D are parked as followers with their non-inverting inputs grounded.
+Start in the repository root. Open the KiCad project to inspect the board. The deck writes AC and transient data in the simulation folder.
 
-## Connections and assembly
+## Validation status and limitations
 
-| Connector | Pin 1 | Pin 2 | Pin 3 |
-| --- | --- | --- | --- |
-| J1 | Audio input | Signal ground | |
-| J2 | Audio output | Signal ground | |
-| J3 | +12 V | Common ground | −12 V |
-
-Use a regulated split supply and a high-impedance line-level load. Align IC1 and IC2 with their pin-1 markings. C13 has its positive lead on +12 V. C14 has its positive lead on ground and its negative lead on −12 V. The layout uses vertical Bourns PTV09A-1-style controls. Verify pot pin spacing and shaft and terminal orientation against the parts you will fit.
-
-## Reconstruction status
-
-The circuit was reconstructed from the supplied [schematic reference](docs/original-schematic-reference.png) and component list. The PCB placement, board outline, and footprints are new. The original physical board and the reconstructed PCB have yet to be compared on the bench. The reported simulation uses an approximate op-amp model for small-signal checks. [Texas Instruments TL074 datasheet and model](https://www.ti.com/product/TL074)
+Reconstructed from the [original schematic](Hardware/original-schematic-reference.png). [ERC](Results/KiCad-ERC.txt) and [DRC](Results/KiCad-DRC.txt) are clean. The simplified op-amp model omits clipping, slew rate and noise. The new layout has no bench comparison.

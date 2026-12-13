@@ -1,0 +1,27 @@
+# Three-band line-level mixer — engineering notes
+
+[Project overview](../README.md)
+
+Run commands from the repository root unless a different folder is specified.
+
+## Circuit
+
+| Stage | Function | Nominal frequency |
+| --- | --- | --- |
+| IC1A | Treble Sallen–Key high-pass | 4.08 kHz |
+| IC1B | Midrange multiple-feedback low-pass, with R5 = 9.1 kΩ | 4.07 kHz |
+| IC1C | Midrange Sallen–Key high-pass, cascaded after IC1B | 408 Hz |
+| IC1D | Bass Sallen–Key low-pass | 408 Hz |
+| IC2A | Inverting summer with R13 = 18 kΩ | Audio band |
+
+These are natural frequencies. The equal-value unity-gain Sallen–Key stages have Q = 0.5, which puts the ideal response at about −6 dB at each stage's natural frequency. IC2B–D are parked as followers with their non-inverting inputs grounded.
+
+## Connections and assembly
+
+| Connector | Pin 1 | Pin 2 | Pin 3 |
+| --- | --- | --- | --- |
+| J1 | Audio input | Signal ground | |
+| J2 | Audio output | Signal ground | |
+| J3 | +12 V | Common ground | −12 V |
+
+Use a regulated split supply and a high-impedance line-level load. Align IC1 and IC2 with their pin-1 markings. C13 has its positive lead on +12 V. C14 has its positive lead on ground and its negative lead on −12 V. The layout uses vertical Bourns PTV09A-1-style controls. Verify pot pin spacing and shaft and terminal orientation against the parts you will fit.
