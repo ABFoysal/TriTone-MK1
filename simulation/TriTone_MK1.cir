@@ -1,0 +1,70 @@
+TriTone MK1 audio filter and mixer
+* Generated from the KiCad electrical netlist.
+* Generic op-amp approximation for topology verification.
+.param treble=0.5 mid=0.5 bass=0.5
+VPP VPLUS 0 12
+VNN VMINUS 0 -12
+VIN AUDIO_IN 0 dc 0 ac 1 sin(0 0.1 4100)
+RL AUDIO_OUT 0 100k
+C1 AUDIO_IN N10 10n
+C2 N10 N14 10n
+C3 N11 0 10n
+C4 MID_LP N15 3.3n
+C5 MID_LP N12 100n
+C6 N12 N16 100n
+C7 N13 BASS_RAW 100n
+C8 N17 0 100n
+C9 VPLUS 0 100n
+C10 VMINUS 0 100n
+C11 VPLUS 0 100n
+C12 VMINUS 0 100n
+C13 VPLUS 0 100u
+C14 0 VMINUS 100u
+XIC1A N14 TREBLE_RAW VPLUS VMINUS TREBLE_RAW TRITONE_OPAMP
+XIC1B 0 N15 VPLUS VMINUS MID_LP TRITONE_OPAMP
+XIC1C N16 MID_RAW VPLUS VMINUS MID_RAW TRITONE_OPAMP
+XIC1D N17 BASS_RAW VPLUS VMINUS BASS_RAW TRITONE_OPAMP
+XIC2A 0 N18 VPLUS VMINUS AUDIO_OUT TRITONE_OPAMP
+XIC2B 0 N19 VPLUS VMINUS N19 TRITONE_OPAMP
+XIC2C 0 N20 VPLUS VMINUS N20 TRITONE_OPAMP
+XIC2D 0 N21 VPLUS VMINUS N21 TRITONE_OPAMP
+R1 N10 TREBLE_RAW 3.9k
+R2 N14 0 3.9k
+R3 N22 N18 3.9k
+R4 AUDIO_IN N11 5.1k
+R5 N11 MID_LP 9.1k
+R6 N11 N15 5.1k
+R7 N12 MID_RAW 3.9k
+R8 N16 0 3.9k
+R9 N23 N18 3.9k
+R10 AUDIO_IN N13 3.9k
+R11 N13 N17 3.9k
+R12 N24 N18 3.9k
+R13 N18 AUDIO_OUT 18k
+RRV1H TREBLE_RAW N22 {20k*(1-treble)+1m}
+RRV1L N22 0 {20k*treble+1m}
+RRV2H MID_RAW N23 {20k*(1-mid)+1m}
+RRV2L N23 0 {20k*mid+1m}
+RRV3H BASS_RAW N24 {20k*(1-bass)+1m}
+RRV3L N24 0 {20k*bass+1m}
+
+* 100 dB open-loop gain, 3 MHz gain bandwidth, 50 ohm open-loop output resistance.
+* The simple single-pole approximation omits slew rate, offset, bias current, clipping and noise.
+.subckt TRITONE_OPAMP IP IM VP VM OUT
+RIN IP IM 1T
+EERR NCMD 0 IP IM 100k
+RP NCMD NP 1k
+CP NP 0 5.305165u
+EBUF NBUF 0 NP 0 1
+RO NBUF OUT 50
+.ends TRITONE_OPAMP
+
+.control
+set wr_singlescale
+set wr_vecnames
+ac dec 160 20 20k
+wrdata ac_response.dat db(v(bass_raw)) db(v(mid_raw)) db(v(treble_raw)) db(v(audio_out))
+tran 1u 12m
+wrdata transient_4100Hz.dat v(audio_in) v(treble_raw) v(audio_out)
+.endc
+.end
