@@ -2,13 +2,23 @@
 
 Three parallel filter paths let a listener adjust bass, midrange and treble before an inverting stage mixes them into a line-level output.
 
+## Original equalizer board
+
+| Component side | Copper side |
+|:---:|:---:|
+| ![Three blue trimmers and socketed op-amps on the original board](Images/original-components.jpg) | ![Copper tracks and through-hole solder joints](Images/original-copper.jpg) |
+
+The original board carries three trimmers marked 203 (20 kΩ) and a UA741CN alongside a TL074CN. The KiCad design below uses two TL074 packages and a different layout.
+
+## KiCad reconstruction
+
 **KiCad 10 · ngspice · TL074**
 
 ![Reconstructed two-layer PCB render. The original schematic guided the design.](Images/pcb-preview.png)
 
 *Reconstructed two-layer PCB render. The original schematic guided the design.*
 
-## Results
+## Simulation results
 
 At 4.1 kHz with centered controls, the model gives 50.24 mV peak on the treble path and 140.17 mV peak at the mixed output for a 100 mV peak input. The summer combines the branch voltages with their phase shifts.
 
